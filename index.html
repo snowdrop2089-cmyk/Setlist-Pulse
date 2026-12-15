@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Setlist Pulse - Dark & Custom Theme</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-elevated: #19243f;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --primary-contrast: #061021;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --border: #253352;
+      --nav-height: 64px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      overscroll-behavior-x: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 32px);
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      background: rgba(19, 28, 49, 0.88);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      background: var(--bg);
+    }
+
+    .mode-btn,
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mode-btn.is-active,
+    .lang-btn.is-active {
+      background: var(--primary);
+      color: var(--primary-contrast);
+    }
+
+    .tab-swipe-container {
+      position: relative;
+      overflow-x: clip;
+      padding: 16px;
+      min-height: calc(100dvh - var(--nav-height) - 64px);
+      touch-action: pan-y;
+    }
+
+    .page-particle-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .tab-screen {
+      display: none;
+      will-change: transform, opacity, filter;
+    }
+
+    .tab-screen.is-active {
+      display: block;
+    }
+
+    .tab-screen.is-leaving {
+      display: block;
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 16px;
+      pointer-events: none;
+      z-index: 1;
+      animation: particleDisperseOut 0.24s cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    .tab-screen.is-entering {
+      display: block;
+      position: relative;
+      z-index: 2;
+      animation: particleGatherIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+    }
+
+    @keyframes particleDisperseOut {
+      from {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0px);
+      }
+      to {
+        opacity: 0;
+        transform: scale(1.02);
+        filter: blur(3px);
+      }
+    }
+
+    @keyframes particleGatherIn {
+      from {
+        opacity: 0;
+        transform: scale(0.97);
+        filter: blur(3px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0px);
+      }
+    }
+
+    .card {
+      position: relative;
+      overflow: hidden;
+      background-color: var(--surface);
+      background-image:
+        linear-gradient(180deg, rgba(11, 17, 32, 0.84) 0%, rgba(19, 28, 49, 0.90) 100%),
+        var(--card-bg-image, none);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card.has-subtle-bg {
+      background-image:
+        linear-gradient(180deg, rgba(11, 17, 32, 0.80) 0%, rgba(19, 28, 49, 0.88) 100%),
+        var(--card-bg-image);
+    }
+
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .card-sub {
+      margin: 0 0 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .theme-preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .theme-swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .theme-swatch-btn.is-active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .swatch-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      flex-shrink: 0;
+    }
+
+    .custom-color-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      flex-wrap: wrap;
+    }
+
+    .color-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="color"] {
+      width: 34px;
+      height: 26px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .item-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .selectable-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .action-btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .action-btn.is-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-contrast);
+    }
+
+    .field-input,
+    .field-textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 16px;
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 8px;
+      font-family: inherit;
+    }
+
+    .field-textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .notice-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .chat-feed {
+      list-style: none;
+      margin: 0 0 10px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+    }
+
+    .chat-msg {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .chat-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .chat-translated {
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+      color: var(--primary);
+      font-size: 0.76rem;
+    }
+
+    .diary-entry {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      margin-top: 8px;
+      white-space: pre-line;
+    }
+
+    body[data-input-mode="wheel"] .is-wheel-focused {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+      background: var(--accent-soft);
+      border-radius: 10px;
+    }
+
+    body[data-input-mode="touch"] .is-wheel-focused {
+      outline: none;
+      background: transparent;
+    }
+
+    .long-press-btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      touch-action: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+
+    .long-press-btn.is-holding {
+      border-color: var(--primary);
+    }
+
+    .long-press-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: var(--accent-soft);
+      pointer-events: none;
+    }
+
+    .long-press-label {
+      position: relative;
+      z-index: 1;
+    }
+
+    .masked-text {
+      filter: blur(5px);
+      user-select: none;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: rgba(19, 28, 49, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 25;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-btn.is-active {
+      color: var(--primary);
+    }
+
+    .fw-panel {
+      --dial-size: 136px;
+      --center-size: 52px;
+      position: fixed;
+      left: 14px;
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + 14px);
+      width: calc(var(--dial-size) + 28px);
+      background: rgba(19, 28, 49, 0.97);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      z-index: 40;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      transition: left 0.2s ease, top 0.2s ease, width 0.18s ease, box-shadow 0.2s ease, opacity 0.16s ease;
+    }
+
+    body[data-input-mode="touch"] .fw-panel {
+      display: none !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .fw-panel.is-dragging {
+      transition: none;
+    }
+
+    .fw-panel.is-wheel-active {
+      box-shadow: 0 0 0 2px var(--accent-soft), 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    .fw-panel.is-compact {
+      --dial-size: 108px;
+      --center-size: 42px;
+    }
+
+    .fw-panel.is-collapsed {
+      width: auto;
+      border-radius: 999px;
+    }
+
+    .fw-panel.is-collapsed .fw-body {
+      display: none;
+    }
+
+    .fw-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      padding: 6px 8px;
+      cursor: grab;
+      touch-action: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+
+    .fw-header:active {
+      cursor: grabbing;
+    }
+
+    .fw-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .fw-actions {
+      display: flex;
+      gap: 3px;
+    }
+
+    .fw-mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      border-radius: 999px;
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .fw-body {
+      padding: 4px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fw-dial {
+      position: relative;
+      width: var(--dial-size);
+      height: var(--dial-size);
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px dashed var(--muted);
+      display: grid;
+      place-items: center;
+      touch-action: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      user-select: none;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    .fw-dial.is-pulsing {
+      transform: scale(1.04);
+      border-color: var(--primary);
+    }
+
+    .fw-center {
+      width: var(--center-size);
+      height: var(--center-size);
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fw-center:hover {
+      border-color: var(--primary);
+    }
+
+    .fw-label {
+      margin: 0;
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tab-screen.is-leaving,
+      .tab-screen.is-entering {
+        animation: none !important;
+      }
+      .fw-panel,
+      .fw-dial {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body data-input-mode="wheel" data-lang="ja">
+  <header class="app-header">
+    <h1 class="app-title">Setlist Pulse</h1>
+    <div class="header-controls">
+      <div class="mode-switch" role="group" aria-label="Language">
+        <button id="lang-ja-btn" type="button" class="lang-btn is-active">JP</button>
+        <button id="lang-en-btn" type="button" class="lang-btn">EN</button>
+      </div>
+      <div class="mode-switch" role="group" aria-label="Input Mode">
+        <button id="mode-touch-btn" type="button" class="mode-btn" data-i18n="modeTouch">タッチ</button>
+        <button id="mode-wheel-btn" type="button" class="mode-btn is-active" data-i18n="modeWheel">ホイール</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="tab-swipe-container" class="tab-swipe-container">
+    <canvas id="page-particle-canvas" class="page-particle-canvas" aria-hidden="true"></canvas>
+
+    <!-- 1. ホーム -->
+    <section id="screen-home" data-tab-screen="home" class="tab-screen is-active">
+      <div class="card">
+        <h2 class="card-title" data-i18n="themeCardTitle">テーマカラー設定（デフォルト：ミッドナイトネイビー）</h2>
+        <p class="card-sub" data-i18n="themeCardSub">ダーク系プリセットを選ぶか、カラーピッカーで好みの背景色・アクセント色に変更できます。</p>
+        <div class="theme-preset-row" role="group" aria-label="Theme Presets">
+          <button type="button" class="theme-swatch-btn is-active" data-theme-preset="midnight">
+            <span class="swatch-dot" style="background:#0b1120;"></span>
+            <span>ミッドナイト</span>
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme-preset="charcoal">
+            <span class="swatch-dot" style="background:#121216;"></span>
+            <span>チャコール</span>
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme-preset="plum">
+            <span class="swatch-dot" style="background:#171026;"></span>
+            <span>ナイトプラム</span>
+          </button>
+          <button type="button" class="theme-swatch-btn" data-theme-preset="emerald">
+            <span class="swatch-dot" style="background:#0a1916;"></span>
+            <span>ディープフォレスト</span>
+          </button>
+        </div>
+        <div class="custom-color-bar">
+          <label for="custom-bg-picker" data-i18n="customBgLabel">好みの背景色：</label>
+          <div class="color-picker-wrap">
+            <input id="custom-bg-picker" type="color" value="#0b1120" aria-label="好みの背景色" />
+            <span id="custom-bg-code">#0B1120</span>
+          </div>
+          <label for="custom-accent-picker" data-i18n="customAccentLabel">推し／アクセント色：</label>
+          <div class="color-picker-wrap">
+            <input id="custom-accent-picker" type="color" value="#38bdf8" aria-label="アクセント色" />
+            <button id="reset-theme-btn" type="button" class="fw-mini-btn">初期値</button>
+          </div>
+        </div>
+        <div class="custom-color-bar" style="margin-top:8px;">
+          <label for="card-bg-target-screen">画面別カード背景：</label>
+          <div class="color-picker-wrap">
+            <select id="card-bg-target-screen" class="fw-mini-btn" style="padding:4px 8px;border-radius:8px;font-size:0.75rem;" aria-label="対象画面">
+              <option value="home">ホーム</option>
+              <option value="setlist">過去セトリ</option>
+              <option value="prediction">セトリ予想</option>
+              <option value="myroom">マイルーム</option>
+              <option value="all">全画面共通</option>
+            </select>
+            <select id="card-bg-preset" class="fw-mini-btn" style="padding:4px 8px;border-radius:8px;font-size:0.75rem;" aria-label="背景プリセット">
+              <option value="auto" selected>画面おすすめ</option>
+              <option value="none">なし（単色）</option>
+              <option value="stage">ステージ光</option>
+              <option value="pulse">パルス波形</option>
+              <option value="starry">星空ドット</option>
+              <option value="aurora">オーロラ波紋</option>
+            </select>
+            <input id="card-bg-file" type="file" accept="image/*" style="display:none;" />
+            <button id="card-bg-file-btn" type="button" class="fw-mini-btn">画像を選ぶ</button>
+          </div>
+        </div>
+        <div id="card-bg-screen-summary" class="card-sub" style="margin:6px 2px 0;font-size:0.73rem;">
+          設定中：ホーム＝ステージ光 ／ 過去セトリ＝パルス波形 ／ セトリ予想＝星空ドット ／ マイルーム＝オーロラ波紋
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title" data-i18n="homeSelectTitle">公演・ツアー選択（左右スワイプで画面切替）</h2>
+        <p class="card-sub" data-i18n="homeSelectSub">ホイールで公演を選び、中央ボタンで対象画面へ進みます。</p>
+        <div class="item-list">
+          <button type="button" class="selectable-item" data-wheel-event data-target-screen="prediction" data-event-title="次回公演：2026/05/10 東京ドーム">
+            【次回予想】2026/05/10 東京ドーム
+          </button>
+          <button type="button" class="selectable-item" data-wheel-event data-target-screen="setlist" data-event-title="過去セトリ：2026/04/18 横浜アリーナ">
+            【過去セトリ】2026/04/18 横浜アリーナ
+          </button>
+          <button type="button" class="selectable-item" data-wheel-event data-target-screen="setlist" data-event-title="過去セトリ：2026/03/29 大阪城ホール">
+            【過去セトリ】2026/03/29 大阪城ホール
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" data-i18n="homeImportTitle">公式URLから公演情報を取り込み</h3>
+        <input id="official-url-input" type="url" class="field-input" value="https://example.com/tour/2026-pulse" />
+        <button id="import-url-btn" type="button" class="action-btn is-primary" data-i18n="homeImportBtn">URLを取り込む</button>
+        <div id="import-url-result" class="notice-box" data-i18n="homeImportHint">
+          公式ツアーページURLから日程・会場候補を抽出して公演リストへ反映できます。
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" data-i18n="homeSpoilerTitle">ネタバレフィルター（3秒長押しで切替）</h3>
+        <button id="home-spoiler-hold" type="button" class="long-press-btn" data-long-press="true">
+          <span class="long-press-fill"></span>
+          <span class="long-press-label">3秒長押しでフィルター切替（現在：<strong id="spoiler-status-text">ON</strong>）</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. 過去セトリ＆再生 -->
+    <section id="screen-setlist" data-tab-screen="setlist" class="tab-screen">
+      <div class="card">
+        <h2 class="card-title" data-i18n="setlistTitle">過去セトリ：2026/04/18 横浜アリーナ</h2>
+        <p class="card-sub" id="setlist-playback-status">選択中の曲：M1. Pulse Start</p>
+        <ul class="item-list">
+          <li class="selectable-item" data-wheel-track data-track-title="M1. Pulse Start" data-masked="false">
+            M1. Pulse Start
+          </li>
+          <li class="selectable-item" data-wheel-track data-track-title="M2. Midnight Echo (Live Ver.)" data-masked="true">
+            M2. <span class="spoiler-target masked-text">Midnight Echo (Live Ver.)</span>
+          </li>
+          <li class="selectable-item" data-wheel-track data-track-title="EN1. Encore Horizon" data-masked="true">
+            EN1. <span class="spoiler-target masked-text">Encore Horizon</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" data-i18n="setlistExportTitle">プレイリスト出力・シャッフル再生</h3>
+        <div class="chip-row">
+          <button type="button" class="action-btn is-primary" data-export-service="Spotify">Spotify</button>
+          <button type="button" class="action-btn" data-export-service="Apple Music">Apple Music</button>
+          <button type="button" class="action-btn" data-export-service="YouTube Music">YouTube Music</button>
+          <button type="button" class="action-btn" id="shuffle-play-btn" data-i18n="shuffleBtn">シャッフル再生</button>
+        </div>
+        <div id="export-result-box" class="notice-box" data-i18n="setlistExportHint">
+          サービスを選択すると、未対応／別バージョン曲のスキップ案内を表示します。
+        </div>
+      </div>
+
+      <div class="card">
+        <button id="setlist-mask-hold" type="button" class="long-press-btn" data-long-press="true">
+          <span class="long-press-fill"></span>
+          <span class="long-press-label" data-i18n="setlistMaskHold">3秒長押しでセトリマスクを解除</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. 次回セトリ予想 -->
+    <section id="screen-prediction" data-tab-screen="prediction" class="tab-screen">
+      <div class="card">
+        <h2 class="card-title" data-i18n="predictionTitle">次回セトリ予想スロット</h2>
+        <p class="card-sub" id="prediction-assigned-text">1曲目予想：未選択</p>
+        <div class="chip-row">
+          <button type="button" class="chip-btn" data-wheel-prediction data-prediction-label="1曲目：Dawn Break">
+            1曲目：Dawn Break
+          </button>
+          <button type="button" class="chip-btn" data-wheel-prediction data-prediction-label="1曲目：Starlight">
+            1曲目：Starlight
+          </button>
+          <button type="button" class="chip-btn" data-wheel-prediction data-prediction-label="アンコール：Promise">
+            アンコール：Promise
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" data-i18n="predictionCheckTitle">AI壁打ち下書き・投稿前チェック</h3>
+        <div class="chip-row" style="margin-bottom:8px;">
+          <button id="ai-draft-btn" type="button" class="action-btn" data-i18n="aiDraftBtn">AIで予想メモ下書き</button>
+        </div>
+        <input id="prediction-memo-input" type="text" class="field-input" placeholder="予想コメントや感想を入力..." />
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;margin-bottom:8px;">
+          <input id="prediction-spoiler-flag" type="checkbox" />
+          <span data-i18n="spoilerFlagLabel">ネタバレありフラグを付ける</span>
+        </label>
+        <button id="prediction-check-btn" type="button" class="action-btn is-primary" data-i18n="prePostCheckBtn">投稿前チェックを実行</button>
+        <div id="prediction-check-result" class="notice-box" data-i18n="prePostCheckHint">
+          投稿前にネタバレや断定表現の有無を確認できます。
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. マイルーム -->
+    <section id="screen-myroom" data-tab-screen="myroom" class="tab-screen">
+      <div class="card">
+        <h2 class="card-title" data-i18n="myroomReactionTitle">マイルーム・アバターリアクション</h2>
+        <p class="card-sub" id="myroom-reaction-log">最新リアクション：まだ送信されていません</p>
+        <div class="chip-row">
+          <button type="button" class="chip-btn" data-wheel-reaction data-reaction-label="👏 拍手">👏 拍手</button>
+          <button type="button" class="chip-btn" data-wheel-reaction data-reaction-label="🔥 盛り上がり">🔥 盛り上がり</button>
+          <button type="button" class="chip-btn" data-wheel-reaction data-reaction-label="✨ 感動">✨ 感動</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" data-i18n="watchChatTitle">同時視聴チャット（AI自動翻訳つき）</h3>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;margin-bottom:8px;">
+          <input id="auto-translate-toggle" type="checkbox" checked />
+          <span data-i18n="autoTranslateLabel">海外ファンのコメントを自動翻訳表示する</span>
+        </label>
+        <ul id="watch-chat-list" class="chat-feed">
+          <li class="chat-msg">
+            <div class="chat-meta">Alex (EN) ・ 同時視聴中</div>
+            <div>That guitar intro into Pulse Start gave me chills!</div>
+            <div class="chat-translated">翻訳：Pulse Start につながるギターイントロで鳥肌が立った！</div>
+          </li>
+          <li class="chat-msg">
+            <div class="chat-meta">Mina (JP) ・ 同時視聴中</div>
+            <div>照明の切り替えタイミング最高すぎる…！</div>
+            <div class="chat-translated">EN: The lighting transition timing is incredible...!</div>
+          </li>
+        </ul>
+        <div style="display:flex;gap:6px;">
+          <input id="watch-chat-input" type="text" class="field-input" style="margin-bottom:0;" placeholder="同時視聴チャットを送る..." />
+          <button id="watch-chat-send-btn" type="button" class="action-btn is-primary" style="white-space:nowrap;" data-i18n="sendBtn">送信</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" data-i18n="aiDiaryTitle">AI推し活日記整形</h3>
+        <p class="card-sub" data-i18n="aiDiarySub">箇条書きの参戦メモから、振り返り用の推し活日記に整形します。</p>
+        <textarea id="diary-raw-input" class="field-textarea" placeholder="例：横浜アリーナ最高、1曲目Pulse Startで泣いた、銀テ取れた"></textarea>
+        <button id="diary-format-btn" type="button" class="action-btn is-primary" data-i18n="aiDiaryBtn">AIで日記に整形する</button>
+        <div id="diary-formatted-output" class="diary-entry">
+          【2026/04/18 横浜アリーナ 参戦記録】
+          オープニングの「Pulse Start」が始まった瞬間、会場の熱気が一気に高まり思わず胸が熱くなりました。銀テープも記念に持ち帰ることができ、忘れられない一夜になりました。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- フローティングサークルホイール（初期配置：左下／タッチ操作中は非表示） -->
+  <aside id="floating-wheel-panel" class="fw-panel is-wheel-active" aria-label="フローティングサークルホイール" aria-hidden="false">
+    <div id="fw-drag-handle" class="fw-header">
+      <span class="fw-title">ホイール：公演選択</span>
+      <div class="fw-actions">
+        <button id="fw-size-btn" type="button" class="fw-mini-btn">M</button>
+        <button id="fw-home-btn" type="button" class="fw-mini-btn" title="左下に戻す">左下</button>
+        <button id="fw-toggle-btn" type="button" class="fw-mini-btn" aria-expanded="true">収納</button>
+      </div>
+    </div>
+    <div class="fw-body">
+      <div id="fw-dial" class="fw-dial">
+        <button id="fw-center-btn" type="button" class="fw-center" data-i18n="wheelCenter">決定</button>
+      </div>
+      <p id="fw-label" class="fw-label">リングをなぞって選択</p>
+    </div>
+  </aside>
+
+  <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <button type="button" class="nav-btn is-active" data-nav-tab="home" data-i18n="navHome">ホーム</button>
+    <button type="button" class="nav-btn" data-nav-tab="setlist" data-i18n="navSetlist">過去セトリ</button>
+    <button type="button" class="nav-btn" data-nav-tab="prediction" data-i18n="navPrediction">セトリ予想</button>
+    <button type="button" class="nav-btn" data-nav-tab="myroom" data-i18n="navMyroom">マイルーム</button>
+  </nav>
+
+  <script>
+    (() => {
+      const initApp = () => {
+        const TAB_ORDER = ["home", "setlist", "prediction", "myroom"];
+        window.currentScreen = "home";
+
+        // --- -1. ダーク基調テーマプリセット＆カスタムカラー ---
+        const THEME_PRESETS = {
+          midnight: {
+            bg: "#0b1120",
+            surface: "#131c31",
+            elevated: "#19243f",
+            border: "#253352",
+            text: "#f8fafc",
+            muted: "#94a3b8",
+            primary: "#38bdf8",
+          },
+          charcoal: {
+            bg: "#121216",
+            surface: "#1b1b21",
+            elevated: "#24242c",
+            border: "#32323d",
+            text: "#f4f4f6",
+            muted: "#a1a1aa",
+            primary: "#a78bfa",
+          },
+          plum: {
+            bg: "#171026",
+            surface: "#221838",
+            elevated: "#2c2047",
+            border: "#3e2e61",
+            text: "#faf5ff",
+            muted: "#b7a8d6",
+            primary: "#f472b6",
+          },
+          emerald: {
+            bg: "#0a1916",
+            surface: "#112622",
+            elevated: "#18332e",
+            border: "#234740",
+            text: "#ecfdf5",
+            muted: "#8fb8ae",
+            primary: "#34d399",
+          },
+        };
+
+        function hexToRgb(hex) {
+          const clean = (hex || "").replace("#", "");
+          if (clean.length !== 6) return { r: 11, g: 17, b: 32 };
+          return {
+            r: parseInt(clean.slice(0, 2), 16) || 0,
+            g: parseInt(clean.slice(2, 4), 16) || 0,
+            b: parseInt(clean.slice(4, 6), 16) || 0,
+          };
+        }
+
+        function rgbToHex(r, g, b) {
+          const clamp = (n) => Math.max(0, Math.min(255, Math.round(n)));
+          return (
+            "#" +
+            [clamp(r), clamp(g), clamp(b)]
+              .map((v) => v.toString(16).padStart(2, "0"))
+              .join("")
+          );
+        }
+
+        function shiftHex(hex, delta) {
+          const { r, g, b } = hexToRgb(hex);
+          return rgbToHex(r + delta, g + delta, b + delta);
+        }
+
+        function relativeLuminance(hex) {
+          const { r, g, b } = hexToRgb(hex);
+          const toLinear = (c) => {
+            const s = c / 255;
+            return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+          };
+          return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+        }
+
+        function applyCustomBg(bgHex) {
+          const root = document.documentElement.style;
+          const lum = relativeLuminance(bgHex);
+          const isDark = lum < 0.35;
+          root.setProperty("--bg", bgHex);
+          if (isDark) {
+            root.setProperty("--surface", shiftHex(bgHex, 14));
+            root.setProperty("--surface-elevated", shiftHex(bgHex, 24));
+            root.setProperty("--border", shiftHex(bgHex, 38));
+            root.setProperty("--text", "#f8fafc");
+            root.setProperty("--muted", "#94a3b8");
+          } else {
+            root.setProperty("--surface", shiftHex(bgHex, -12));
+            root.setProperty("--surface-elevated", shiftHex(bgHex, -22));
+            root.setProperty("--border", shiftHex(bgHex, -36));
+            root.setProperty("--text", "#0f172a");
+            root.setProperty("--muted", "#475569");
+          }
+          const codeEl = document.getElementById("custom-bg-code");
+          if (codeEl) codeEl.textContent = bgHex.toUpperCase();
+        }
+
+        function applyAccentColor(accentHex) {
+          const root = document.documentElement.style;
+          const { r, g, b } = hexToRgb(accentHex);
+          const lum = relativeLuminance(accentHex);
+          root.setProperty("--primary", accentHex);
+          root.setProperty("--primary-hover", accentHex);
+          root.setProperty("--accent-soft", `rgba(${r}, ${g}, ${b}, 0.2)`);
+          root.setProperty("--primary-contrast", lum > 0.42 ? "#090d16" : "#ffffff");
+        }
+
+        function applyPreset(presetKey) {
+          const p = THEME_PRESETS[presetKey] || THEME_PRESETS.midnight;
+          const root = document.documentElement.style;
+          root.setProperty("--bg", p.bg);
+          root.setProperty("--surface", p.surface);
+          root.setProperty("--surface-elevated", p.elevated);
+          root.setProperty("--border", p.border);
+          root.setProperty("--text", p.text);
+          root.setProperty("--muted", p.muted);
+          applyAccentColor(p.primary);
+
+          const bgPicker = document.getElementById("custom-bg-picker");
+          const accentPicker = document.getElementById("custom-accent-picker");
+          const codeEl = document.getElementById("custom-bg-code");
+          if (bgPicker) bgPicker.value = p.bg;
+          if (accentPicker) accentPicker.value = p.primary;
+          if (codeEl) codeEl.textContent = p.bg.toUpperCase();
+
+          document.querySelectorAll("[data-theme-preset]").forEach((btn) => {
+            btn.classList.toggle("is-active", btn.dataset.themePreset === presetKey);
+          });
+        }
+
+        document.querySelectorAll("[data-theme-preset]").forEach((btn) => {
+          btn.addEventListener("click", () => applyPreset(btn.dataset.themePreset));
+        });
+
+        document.getElementById("custom-bg-picker")?.addEventListener("input", (e) => {
+          document.querySelectorAll("[data-theme-preset]").forEach((b) => b.classList.remove("is-active"));
+          applyCustomBg(e.target.value);
+        });
+
+        document.getElementById("custom-accent-picker")?.addEventListener("input", (e) => {
+          applyAccentColor(e.target.value);
+        });
+
+        document.getElementById("reset-theme-btn")?.addEventListener("click", () => {
+          applyPreset("midnight");
+        });
+
+        // --- 0. JP / EN バイリンガル辞書 ---
+        const I18N = {
+          ja: {
+            modeTouch: "タッチ",
+            modeWheel: "ホイール",
+            navHome: "ホーム",
+            navSetlist: "過去セトリ",
+            navPrediction: "セトリ予想",
+            navMyroom: "マイルーム",
+            wheelCenter: "決定",
+            themeCardTitle: "テーマカラー設定（デフォルト：ミッドナイトネイビー）",
+            themeCardSub: "ダーク系プリセットを選ぶか、カラーピッカーで好みの背景色・アクセント色に変更できます。",
+            customBgLabel: "好みの背景色：",
+            customAccentLabel: "推し／アクセント色：",
+            homeSelectTitle: "公演・ツアー選択（左右スワイプで画面切替）",
+            homeSelectSub: "ホイールで公演を選び、中央ボタンで対象画面へ進みます。",
+            homeImportTitle: "公式URLから公演情報を取り込み",
+            homeImportBtn: "URLを取り込む",
+            homeImportHint: "公式ツアーページURLから日程・会場候補を抽出して公演リストへ反映できます。",
+            homeSpoilerTitle: "ネタバレフィルター（3秒長押しで切替）",
+            setlistTitle: "過去セトリ：2026/04/18 横浜アリーナ",
+            setlistExportTitle: "プレイリスト出力・シャッフル再生",
+            shuffleBtn: "シャッフル再生",
+            setlistExportHint: "サービスを選択すると、未対応／別バージョン曲のスキップ案内を表示します。",
+            setlistMaskHold: "3秒長押しでセトリマスクを解除",
+            predictionTitle: "次回セトリ予想スロット",
+            predictionCheckTitle: "AI壁打ち下書き・投稿前チェック",
+            aiDraftBtn: "AIで予想メモ下書き",
+            spoilerFlagLabel: "ネタバレありフラグを付ける",
+            prePostCheckBtn: "投稿前チェックを実行",
+            prePostCheckHint: "投稿前にネタバレや断定表現の有無を確認できます。",
+            myroomReactionTitle: "マイルーム・アバターリアクション",
+            watchChatTitle: "同時視聴チャット（AI自動翻訳つき）",
+            autoTranslateLabel: "海外ファンのコメントを自動翻訳表示する",
+            sendBtn: "送信",
+            aiDiaryTitle: "AI推し活日記整形",
+            aiDiarySub: "箇条書きの参戦メモから、振り返り用の推し活日記に整形します。",
+            aiDiaryBtn: "AIで日記に整形する",
+          },
+          en: {
+            modeTouch: "Touch",
+            modeWheel: "Wheel",
+            navHome: "Home",
+            navSetlist: "Setlist",
+            navPrediction: "Predict",
+            navMyroom: "My Room",
+            wheelCenter: "Select",
+            themeCardTitle: "Theme Colors (Default: Midnight Navy)",
+            themeCardSub: "Pick a dark preset or use the color pickers to customize background and accent colors.",
+            customBgLabel: "Background:",
+            customAccentLabel: "Accent:",
+            homeSelectTitle: "Shows & Tours (Swipe left/right to switch tabs)",
+            homeSelectSub: "Turn the wheel to pick a show, then press center to open.",
+            homeImportTitle: "Import Show Info from Official URL",
+            homeImportBtn: "Import URL",
+            homeImportHint: "Extract dates and venues from an official tour URL into your show list.",
+            homeSpoilerTitle: "Spoiler Filter (Hold 3s to toggle)",
+            setlistTitle: "Past Setlist: 2026/04/18 Yokohama Arena",
+            setlistExportTitle: "Playlist Export & Shuffle",
+            shuffleBtn: "Shuffle Play",
+            setlistExportHint: "Select a service to preview playlist export and skipped-track notices.",
+            setlistMaskHold: "Hold 3s to unmask setlist",
+            predictionTitle: "Next Setlist Prediction Slots",
+            predictionCheckTitle: "AI Draft & Pre-Post Safety Check",
+            aiDraftBtn: "Draft Note with AI",
+            spoilerFlagLabel: "Attach Spoiler Warning Flag",
+            prePostCheckBtn: "Run Pre-Post Check",
+            prePostCheckHint: "Verify spoiler flags and wording before posting.",
+            myroomReactionTitle: "My Room Avatar Reactions",
+            watchChatTitle: "Watch-Party Chat (with AI Auto-Translation)",
+            autoTranslateLabel: "Auto-translate international fan messages",
+            sendBtn: "Send",
+            aiDiaryTitle: "AI Fan Diary Formatter",
+            aiDiarySub: "Turn quick bullet notes into a polished concert memory entry.",
+            aiDiaryBtn: "Format Diary with AI",
+          },
+        };
+
+        function setLanguage(lang) {
+          const key = lang === "en" ? "en" : "ja";
+          document.body.dataset.lang = key;
+          document.getElementById("lang-ja-btn").classList.toggle("is-active", key === "ja");
+          document.getElementById("lang-en-btn").classList.toggle("is-active", key === "en");
+          const dict = I18N[key];
+          document.querySelectorAll("[data-i18n]").forEach((el) => {
+            const k = el.dataset.i18n;
+            if (dict[k]) el.textContent = dict[k];
+          });
+        }
+
+        document.getElementById("lang-ja-btn").addEventListener("click", () => setLanguage("ja"));
+        document.getElementById("lang-en-btn").addEventListener("click", () => setLanguage("en"));
+
+        // --- 1. 画面ごとの対象要素とフォーカス同期 ---
+        const WHEEL_TARGETS = {
+          home: { selector: "#screen-home [data-wheel-event]", index: 0 },
+          setlist: { selector: "#screen-setlist [data-wheel-track]", index: 0 },
+          prediction: { selector: "#screen-prediction [data-wheel-prediction]", index: 0 },
+          myroom: { selector: "#screen-myroom [data-wheel-reaction]", index: 0 },
+        };
+
+        function getScreenItems(screenKey) {
+          const cfg = WHEEL_TARGETS[screenKey];
+          return cfg ? Array.from(document.querySelectorAll(cfg.selector)) : [];
+        }
+
+        function syncScreenFocus(screenKey, nextIndex, options = {}) {
+          const cfg = WHEEL_TARGETS[screenKey];
+          const items = getScreenItems(screenKey);
+          if (!cfg || items.length === 0) {
+            if (cfg) cfg.index = 0;
+            return null;
+          }
+          const count = items.length;
+          cfg.index = ((nextIndex % count) + count) % count;
+          items.forEach((el, idx) => {
+            const active = idx === cfg.index;
+            el.classList.toggle("is-wheel-focused", active);
+            el.setAttribute("aria-selected", String(active));
+          });
+          if (options.scrollIntoView !== false && document.body.dataset.inputMode === "wheel") {
+            items[cfg.index].scrollIntoView({ block: "nearest", behavior: "smooth" });
+          }
+          return items[cfg.index];
+        }
+
+        document.addEventListener("click", (e) => {
+          Object.entries(WHEEL_TARGETS).forEach(([screenKey, cfg]) => {
+            const matched = e.target.closest(cfg.selector);
+            if (!matched) return;
+            const items = getScreenItems(screenKey);
+            const idx = items.indexOf(matched);
+            if (idx >= 0) {
+              syncScreenFocus(screenKey, idx, { scrollIntoView: false });
+              if (screenKey === "home" && matched.dataset.targetScreen) {
+                const rect = matched.getBoundingClientRect();
+                window.switchScreen(matched.dataset.targetScreen, {
+                  direction: "next",
+                  sourcePoint: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
+                });
+              } else if (screenKey === "setlist") {
+                const status = document.getElementById("setlist-playback-status");
+                const text = matched.dataset.masked === "true" ? "保護中の曲" : matched.dataset.trackTitle || "曲";
+                if (status) status.textContent = `選択中の曲：${text}`;
+              } else if (screenKey === "prediction") {
+                const out = document.getElementById("prediction-assigned-text");
+                if (out && matched.dataset.predictionLabel) {
+                  out.textContent = `選択中の予想：${matched.dataset.predictionLabel}`;
+                }
+              } else if (screenKey === "myroom") {
+                const log = document.getElementById("myroom-reaction-log");
+                if (log && matched.dataset.reactionLabel) {
+                  log.textContent = `選択中：${matched.dataset.reactionLabel}`;
+                }
+              }
+            }
+          });
+        });
+
+        // --- 2. 画面ごとのホイール動作 ---
+        const WHEEL_SCREEN_ACTIONS = {
+          home: {
+            modeTitle: "公演選択",
+            stepDeg: 30,
+            hintText: "公演を選んで中央で開く",
+            onStep(dir) {
+              const el = syncScreenFocus("home", WHEEL_TARGETS.home.index + dir);
+              return `${dir > 0 ? "次へ" : "前へ"}：${el?.dataset.eventTitle || "公演"}`;
+            },
+            onCenter() {
+              const el = getScreenItems("home")[WHEEL_TARGETS.home.index];
+              if (!el) return "対象公演がありません";
+              const target = el.dataset.targetScreen || "setlist";
+              const rect = el.getBoundingClientRect();
+              window.switchScreen(target, {
+                direction: "next",
+                sourcePoint: { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 },
+              });
+              return `${el.dataset.eventTitle} を開きました`;
+            },
+          },
+          setlist: {
+            modeTitle: "曲送り",
+            stepDeg: 24,
+            hintText: "曲を選んで中央で再生切替",
+            onStep(dir) {
+              const el = syncScreenFocus("setlist", WHEEL_TARGETS.setlist.index + dir);
+              const isMasked = el?.dataset.masked === "true";
+              const label = isMasked ? "保護中の曲（3秒長押しで解除）" : el?.dataset.trackTitle || "曲";
+              return `${dir > 0 ? "次へ" : "前へ"}：${label}`;
+            },
+            onCenter() {
+              const el = getScreenItems("setlist")[WHEEL_TARGETS.setlist.index];
+              const status = document.getElementById("setlist-playback-status");
+              const text = el?.dataset.masked === "true" ? "保護中の曲" : el?.dataset.trackTitle || "曲";
+              if (status) status.textContent = `再生／切替中：${text}`;
+              return `${text} を再生切替`;
+            },
+          },
+          prediction: {
+            modeTitle: "予想選び",
+            stepDeg: 24,
+            hintText: "候補を選んで中央で反映",
+            onStep(dir) {
+              const el = syncScreenFocus("prediction", WHEEL_TARGETS.prediction.index + dir);
+              return `${dir > 0 ? "次へ" : "前へ"}：${el?.dataset.predictionLabel || "候補"}`;
+            },
+            onCenter() {
+              const el = getScreenItems("prediction")[WHEEL_TARGETS.prediction.index];
+              const out = document.getElementById("prediction-assigned-text");
+              if (out && el) out.textContent = `反映済み：${el.dataset.predictionLabel}`;
+              return `${el?.dataset.predictionLabel || "候補"} を反映`;
+            },
+          },
+          myroom: {
+            modeTitle: "リアクション",
+            stepDeg: 30,
+            hintText: "リアクションを選んで中央で送信",
+            onStep(dir) {
+              const el = syncScreenFocus("myroom", WHEEL_TARGETS.myroom.index + dir);
+              return `${dir > 0 ? "次へ" : "前へ"}：${el?.dataset.reactionLabel || "リアクション"}`;
+            },
+            onCenter() {
+              const el = getScreenItems("myroom")[WHEEL_TARGETS.myroom.index];
+              const log = document.getElementById("myroom-reaction-log");
+              if (log && el) log.textContent = `最新リアクション：${el.dataset.reactionLabel}`;
+              return `${el?.dataset.reactionLabel || "リアクション"} を送信`;
+            },
+          },
+        };
+
+        // --- 3. 指の動きにリアルタイム追従し、操作先へ軌跡を伸ばす粒子エンジン ---
+        const PARTICLE_TUNE = {
+          burstCount: 96,
+          minSize: 0.55,
+          maxSize: 1.35,
+          trailLength: 14,
+          durationMs: 520,
+          trailAlpha: 0.72,
+        };
+
+        const SCREEN_PARTICLE_COLORS = {
+          home: ["#38bdf8", "#60a5fa", "#93c5fd", "#e0f2fe"],
+          setlist: ["#22d3ee", "#a78bfa", "#38bdf8", "#ede9fe"],
+          prediction: ["#fbbf24", "#f59e0b", "#fb7185", "#fef9c3"],
+          myroom: ["#f472b6", "#34d399", "#fbcfe8", "#d1fae5"],
+        };
+
+        const canvas = document.getElementById("page-particle-canvas");
+        const ctx = canvas ? canvas.getContext("2d") : null;
+        let rafId = null;
+        let transitionTimer = null;
+        let activeBurstParticles = [];
+        let fingerTrailPoints = [];
+        let liveSwipeParticles = [];
+        let currentStrokeId = 0;
+
+        function resizeCanvas() {
+          if (!canvas || !ctx) return;
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.floor(window.innerWidth * dpr);
+          canvas.height = Math.floor(window.innerHeight * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        window.addEventListener("resize", resizeCanvas);
+        if (window.visualViewport) {
+          window.visualViewport.addEventListener("resize", resizeCanvas);
+        }
+        resizeCanvas();
+
+        function evalQuadBezier(p0, p1, p2, t) {
+          const inv = 1 - t;
+          return inv * inv * p0 + 2 * inv * t * p1 + t * t * p2;
+        }
+
+        function easeInOutCubic(t) {
+          return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+
+        function ensureParticleLoop() {
+          if (rafId || !canvas || !ctx) return;
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+          function tick(now) {
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            ctx.clearRect(0, 0, w, h);
+
+            const trailLifeMs = 360;
+            fingerTrailPoints = fingerTrailPoints.filter((pt) => now - pt.time < trailLifeMs);
+            if (fingerTrailPoints.length >= 2) {
+              for (let i = 1; i < fingerTrailPoints.length; i++) {
+                const prev = fingerTrailPoints[i - 1];
+                const curr = fingerTrailPoints[i];
+                if (prev.strokeId !== curr.strokeId) continue;
+                const ageRatio = 1 - (now - curr.time) / trailLifeMs;
+                const segRatio = i / fingerTrailPoints.length;
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, ageRatio * segRatio * 0.78);
+                ctx.strokeStyle = curr.color;
+                ctx.shadowColor = curr.glow;
+                ctx.shadowBlur = 8;
+                ctx.lineWidth = 1.0 + segRatio * 2.4;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(prev.x, prev.y);
+                ctx.lineTo(curr.x, curr.y);
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
+
+            for (let i = liveSwipeParticles.length - 1; i >= 0; i--) {
+              const sp = liveSwipeParticles[i];
+              const elapsed = now - sp.born;
+              if (elapsed >= sp.life) {
+                liveSwipeParticles.splice(i, 1);
+                continue;
+              }
+              const t = elapsed / sp.life;
+              sp.x += sp.vx;
+              sp.y += sp.vy;
+              sp.vx *= 0.93;
+              sp.vy *= 0.93;
+              sp.trail.push({ x: sp.x, y: sp.y });
+              if (sp.trail.length > 10) sp.trail.shift();
+
+              if (sp.trail.length >= 2) {
+                for (let j = 1; j < sp.trail.length; j++) {
+                  const r = j / sp.trail.length;
+                  ctx.save();
+                  ctx.globalAlpha = (1 - t) * 0.65 * (r * r);
+                  ctx.strokeStyle = sp.color;
+                  ctx.lineWidth = Math.max(0.4, sp.size * (0.4 + 0.8 * r));
+                  ctx.lineCap = "round";
+                  ctx.beginPath();
+                  ctx.moveTo(sp.trail[j - 1].x, sp.trail[j - 1].y);
+                  ctx.lineTo(sp.trail[j].x, sp.trail[j].y);
+                  ctx.stroke();
+                  ctx.restore();
+                }
+              }
+
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, (1 - t) * 0.95);
+              ctx.fillStyle = sp.color;
+              ctx.shadowColor = sp.color;
+              ctx.shadowBlur = 5;
+              ctx.beginPath();
+              ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+
+            for (let i = activeBurstParticles.length - 1; i >= 0; i--) {
+              const p = activeBurstParticles[i];
+              const rawProgress = (now - p.startTime) / p.duration;
+              if (rawProgress >= 1) {
+                activeBurstParticles.splice(i, 1);
+                continue;
+              }
+              const localT = Math.max(0, Math.min(1, (rawProgress - p.delay) / (1 - p.delay)));
+              if (localT <= 0) continue;
+
+              const eased = easeInOutCubic(localT);
+              const x = evalQuadBezier(p.originX, p.ctrlX, p.endX, eased);
+              const y = evalQuadBezier(p.originY, p.ctrlY, p.endY, eased);
+
+              p.trail.push({ x, y });
+              if (p.trail.length > PARTICLE_TUNE.trailLength) {
+                p.trail.shift();
+              }
+
+              if (p.trail.length >= 2) {
+                for (let j = 1; j < p.trail.length; j++) {
+                  const segRatio = j / p.trail.length;
+                  const prevPt = p.trail[j - 1];
+                  const currPt = p.trail[j];
+                  ctx.save();
+                  ctx.globalAlpha =
+                    Math.sin(localT * Math.PI) * PARTICLE_TUNE.trailAlpha * (segRatio * segRatio);
+                  ctx.strokeStyle = p.color;
+                  ctx.lineWidth = Math.max(0.4, p.size * (0.35 + 0.75 * segRatio));
+                  ctx.lineCap = "round";
+                  ctx.beginPath();
+                  ctx.moveTo(prevPt.x, prevPt.y);
+                  ctx.lineTo(currPt.x, currPt.y);
+                  ctx.stroke();
+                  ctx.restore();
+                }
+              }
+
+              const alpha = Math.sin(localT * Math.PI) * 0.94;
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, alpha);
+              ctx.fillStyle = p.color;
+              ctx.shadowColor = p.color;
+              ctx.shadowBlur = 4;
+              ctx.beginPath();
+              ctx.arc(x, y, p.size, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+
+            if (
+              fingerTrailPoints.length > 0 ||
+              liveSwipeParticles.length > 0 ||
+              activeBurstParticles.length > 0
+            ) {
+              rafId = requestAnimationFrame(tick);
+            } else {
+              ctx.clearRect(0, 0, w, h);
+              rafId = null;
+            }
+          }
+
+          rafId = requestAnimationFrame(tick);
+        }
+
+        function emitFingerMotion(x, y, vx, vy, screenKeyOverride, strokeId) {
+          if (!canvas || !ctx) return;
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          const now = performance.now();
+          const colors =
+            SCREEN_PARTICLE_COLORS[screenKeyOverride || window.currentScreen] ||
+            SCREEN_PARTICLE_COLORS.home;
+
+          fingerTrailPoints.push({
+            x,
+            y,
+            time: now,
+            color: colors[0],
+            glow: colors[1] || colors[0],
+            strokeId: strokeId ?? currentStrokeId,
+          });
+          if (fingerTrailPoints.length > 36) fingerTrailPoints.shift();
+
+          const speed = Math.hypot(vx, vy);
+          const spawnCount = Math.min(6, Math.max(2, Math.floor(speed / 4) + 1));
+
+          for (let i = 0; i < spawnCount; i++) {
+            const spread = (Math.random() - 0.5) * 1.6;
+            liveSwipeParticles.push({
+              x: x + (Math.random() - 0.5) * 10,
+              y: y + (Math.random() - 0.5) * 10,
+              vx: vx * 0.28 + spread,
+              vy: vy * 0.28 + (Math.random() - 0.5) * 1.6,
+              size:
+                PARTICLE_TUNE.minSize +
+                Math.random() * (PARTICLE_TUNE.maxSize - PARTICLE_TUNE.minSize),
+              color: colors[(liveSwipeParticles.length + i) % colors.length],
+              born: now,
+              life: 320 + Math.random() * 160,
+              trail: [],
+            });
+          }
+          if (liveSwipeParticles.length > 180) {
+            liveSwipeParticles.splice(0, liveSwipeParticles.length - 180);
+          }
+          ensureParticleLoop();
+        }
+
+        function playParticleTransition(nextScreenKey, options = {}) {
+          if (!canvas || !ctx) return;
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+          const w = window.innerWidth;
+          const h = window.innerHeight;
+          const direction = options.direction || "next";
+          const colors = SCREEN_PARTICLE_COLORS[nextScreenKey] || SCREEN_PARTICLE_COLORS.home;
+
+          const startX = options.sourcePoint?.x ?? (direction === "next" ? w * 0.74 : w * 0.26);
+          const startY = options.sourcePoint?.y ?? h * 0.5;
+          const velX = options.velocity?.vx ?? (direction === "next" ? -14 : 14);
+          const velY = options.velocity?.vy ?? 0;
+
+          const targetNavBtn = document.querySelector(`[data-nav-tab="${nextScreenKey}"]`);
+          const navRect = targetNavBtn ? targetNavBtn.getBoundingClientRect() : null;
+          const dirShiftX = direction === "next" ? -w * 0.2 : w * 0.2;
+          const destBaseX = navRect
+            ? navRect.left + navRect.width / 2
+            : Math.min(Math.max(48, w * 0.5 + dirShiftX), w - 48);
+          const destBaseY = h * 0.34;
+
+          const pathSnapshot = Array.isArray(options.trailPath) ? options.trailPath : [];
+          const startTime = performance.now();
+
+          const batch = Array.from({ length: PARTICLE_TUNE.burstCount }, (_, i) => {
+            let originX;
+            let originY;
+            if (pathSnapshot.length > 0 && i < PARTICLE_TUNE.burstCount * 0.65) {
+              const sample = pathSnapshot[i % pathSnapshot.length];
+              originX = sample.x + (Math.random() - 0.5) * 18;
+              originY = sample.y + (Math.random() - 0.5) * 18;
+            } else {
+              const scatterAngle = Math.random() * Math.PI * 2;
+              const scatterDist = 8 + Math.random() * 38;
+              originX = startX + Math.cos(scatterAngle) * scatterDist;
+              originY = startY + Math.sin(scatterAngle) * scatterDist;
+            }
+
+            const endX = destBaseX + (Math.random() - 0.5) * Math.min(w * 0.38, 150);
+            const endY = destBaseY + (Math.random() - 0.5) * 105;
+
+            const clampedVx = Math.max(-28, Math.min(28, velX)) * 3.2;
+            const clampedVy = Math.max(-20, Math.min(20, velY)) * 2.4;
+            const arcSpread = (Math.random() - 0.5) * 120;
+            const ctrlX = (originX + endX) * 0.5 + clampedVx + arcSpread * 0.4;
+            const ctrlY =
+              Math.min(originY, endY) - (24 + Math.random() * 72) + clampedVy + arcSpread * 0.3;
+
+            return {
+              originX,
+              originY,
+              ctrlX,
+              ctrlY,
+              endX,
+              endY,
+              delay: Math.random() * 0.16,
+              duration: PARTICLE_TUNE.durationMs,
+              startTime,
+              size:
+                PARTICLE_TUNE.minSize +
+                Math.random() * (PARTICLE_TUNE.maxSize - PARTICLE_TUNE.minSize),
+              color: colors[i % colors.length],
+              trail: [],
+            };
+          });
+
+          activeBurstParticles = batch;
+          ensureParticleLoop();
+        }
+
+        function clearTransitionClasses(el) {
+          if (el) el.classList.remove("is-leaving", "is-entering");
+        }
+
+        window.switchScreen = function (nextScreenKey, options = {}) {
+          if (!TAB_ORDER.includes(nextScreenKey)) return;
+          const prevScreenKey = window.currentScreen || "home";
+          const prevEl = document.querySelector(`[data-tab-screen="${prevScreenKey}"]`);
+          const nextEl = document.querySelector(`[data-tab-screen="${nextScreenKey}"]`);
+          if (!nextEl) return;
+
+          if (prevScreenKey === nextScreenKey && nextEl.classList.contains("is-active")) {
+            window.resetWheelStateOnTransition(nextScreenKey, options);
+            return;
+          }
+
+          if (transitionTimer) clearTimeout(transitionTimer);
+          document.querySelectorAll("[data-tab-screen]").forEach((el) => {
+            clearTransitionClasses(el);
+            if (el !== prevEl && el !== nextEl) el.classList.remove("is-active");
+          });
+
+          const prevIdx = TAB_ORDER.indexOf(prevScreenKey);
+          const nextIdx = TAB_ORDER.indexOf(nextScreenKey);
+          const direction = options.direction || (nextIdx >= prevIdx ? "next" : "prev");
+
+          window.currentScreen = nextScreenKey;
+          document.querySelectorAll("[data-nav-tab]").forEach((btn) => {
+            btn.classList.toggle("is-active", btn.dataset.navTab === nextScreenKey);
+          });
+
+          window.resetWheelStateOnTransition(nextScreenKey, { index: options.index ?? 0 });
+          playParticleTransition(nextScreenKey, {
+            direction,
+            sourcePoint: options.sourcePoint,
+            velocity: options.velocity,
+            trailPath: options.trailPath,
+          });
+
+          if (prevEl && prevEl !== nextEl) {
+            prevEl.classList.remove("is-active");
+            prevEl.classList.add("is-leaving");
+          }
+          nextEl.classList.add("is-active", "is-entering");
+          window.scrollTo({ top: 0, behavior: "instant" });
+
+          transitionTimer = setTimeout(() => {
+            if (prevEl) clearTransitionClasses(prevEl);
+            clearTransitionClasses(nextEl);
+            transitionTimer = null;
+          }, 540);
+        };
+
+        document.querySelectorAll("[data-nav-tab]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const rect = btn.getBoundingClientRect();
+            window.switchScreen(btn.dataset.navTab, {
+              sourcePoint: {
+                x: e.clientX || rect.left + rect.width / 2,
+                y: e.clientY || rect.top + rect.height / 2,
+              },
+            });
+          });
+        });
+
+        // --- 4. フローティングホイール（タッチ操作中は非表示／ホイール操作中は表示） ---
+        const panel = document.getElementById("floating-wheel-panel");
+        const dragHandle = document.getElementById("fw-drag-handle");
+        const sizeBtn = document.getElementById("fw-size-btn");
+        const homeBtn = document.getElementById("fw-home-btn");
+        const toggleBtn = document.getElementById("fw-toggle-btn");
+        const dial = document.getElementById("fw-dial");
+        const centerBtn = document.getElementById("fw-center-btn");
+        const labelEl = document.getElementById("fw-label");
+        const titleEl = panel.querySelector(".fw-title");
+
+        let dragState = null;
+        let wheelDrag = null;
+        let accumulated = 0;
+        let inputMode = "wheel";
+
+        window.resetFloatingWheelAccumulator = function () {
+          accumulated = 0;
+          wheelDrag = null;
+        };
+
+        window.resetWheelStateOnTransition = function (screenKey, options = {}) {
+          const key = WHEEL_SCREEN_ACTIONS[screenKey] ? screenKey : "home";
+          window.resetFloatingWheelAccumulator();
+          syncScreenFocus(key, options.index ?? 0, { scrollIntoView: false });
+          const cfg = WHEEL_SCREEN_ACTIONS[key];
+          if (titleEl) titleEl.textContent = `ホイール：${cfg.modeTitle}`;
+          if (labelEl) {
+            labelEl.textContent = inputMode === "touch" ? "タッチモード中" : cfg.hintText;
+          }
+        };
+
+        function pulseDial() {
+          dial.classList.remove("is-pulsing");
+          void dial.offsetWidth;
+          dial.classList.add("is-pulsing");
+          setTimeout(() => dial.classList.remove("is-pulsing"), 180);
+        }
+
+        function setMode(mode) {
+          inputMode = mode === "touch" ? "touch" : "wheel";
+          document.body.dataset.inputMode = inputMode;
+          document.getElementById("mode-touch-btn").classList.toggle("is-active", inputMode === "touch");
+          document.getElementById("mode-wheel-btn").classList.toggle("is-active", inputMode === "wheel");
+
+          if (inputMode === "touch") {
+            window.resetFloatingWheelAccumulator();
+            dragState = null;
+            panel.classList.remove("is-wheel-active", "is-dragging");
+            panel.setAttribute("aria-hidden", "true");
+            return;
+          }
+
+          panel.setAttribute("aria-hidden", "false");
+          panel.classList.add("is-wheel-active");
+          panel.classList.remove("is-collapsed");
+          toggleBtn.textContent = "収納";
+          toggleBtn.setAttribute("aria-expanded", "true");
+          pulseDial();
+
+          const cfg = WHEEL_SCREEN_ACTIONS[window.currentScreen] || WHEEL_SCREEN_ACTIONS.home;
+          labelEl.textContent = cfg.hintText;
+        }
+
+        document.getElementById("mode-touch-btn").addEventListener("click", () => setMode("touch"));
+        document.getElementById("mode-wheel-btn").addEventListener("click", () => setMode("wheel"));
+
+        homeBtn.addEventListener("click", () => {
+          panel.style.left = "14px";
+          panel.style.bottom = "78px";
+          panel.style.top = "auto";
+        });
+
+        toggleBtn.addEventListener("click", () => {
+          const collapsed = panel.classList.toggle("is-collapsed");
+          toggleBtn.textContent = collapsed ? "展開" : "収納";
+          toggleBtn.setAttribute("aria-expanded", String(!collapsed));
+        });
+
+        sizeBtn.addEventListener("click", () => {
+          const compact = panel.classList.toggle("is-compact");
+          sizeBtn.textContent = compact ? "S" : "M";
+        });
+
+        dragHandle.addEventListener("pointerdown", (e) => {
+          if (inputMode !== "wheel" || e.target.closest("button")) return;
+          const rect = panel.getBoundingClientRect();
+          panel.classList.add("is-dragging");
+          panel.style.left = `${rect.left}px`;
+          panel.style.top = `${rect.top}px`;
+          panel.style.bottom = "auto";
+          dragState = {
+            pointerId: e.pointerId,
+            offsetX: e.clientX - rect.left,
+            offsetY: e.clientY - rect.top,
+          };
+          dragHandle.setPointerCapture(e.pointerId);
+        });
+
+        dragHandle.addEventListener("pointermove", (e) => {
+          if (!dragState || e.pointerId !== dragState.pointerId) return;
+          const margin = 10;
+          const rect = panel.getBoundingClientRect();
+          const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
+          const maxTop = Math.max(margin, window.innerHeight - rect.height - 76);
+          panel.style.left = `${Math.min(Math.max(margin, e.clientX - dragState.offsetX), maxLeft)}px`;
+          panel.style.top = `${Math.min(Math.max(margin, e.clientY - dragState.offsetY), maxTop)}px`;
+        });
+
+        function finishPanelDrag(e) {
+          if (!dragState || (e && e.pointerId !== dragState.pointerId)) return;
+          dragState = null;
+          panel.classList.remove("is-dragging");
+          const margin = 10;
+          const rect = panel.getBoundingClientRect();
+          const snapLeft =
+            rect.left + rect.width / 2 < window.innerWidth / 2
+              ? margin
+              : Math.max(margin, window.innerWidth - rect.width - margin);
+          const maxTop = Math.max(margin, window.innerHeight - rect.height - 76);
+          panel.style.left = `${snapLeft}px`;
+          panel.style.top = `${Math.min(Math.max(margin, rect.top), maxTop)}px`;
+        }
+
+        dragHandle.addEventListener("pointerup", finishPanelDrag);
+        dragHandle.addEventListener("pointercancel", finishPanelDrag);
+
+        function getWheelAngle(clientX, clientY) {
+          const rect = dial.getBoundingClientRect();
+          const dx = clientX - (rect.left + rect.width / 2);
+          const dy = clientY - (rect.top + rect.height / 2);
+          const deadzone = Math.max(16, rect.width * 0.14);
+          if (Math.hypot(dx, dy) < deadzone) return null;
+          return (Math.atan2(dy, dx) * 180) / Math.PI;
+        }
+
+        function shortestDelta(prev, next) {
+          let d = next - prev;
+          if (d > 180) d -= 360;
+          if (d < -180) d += 360;
+          return d;
+        }
+
+        dial.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("#fw-center-btn") || inputMode !== "wheel") return;
+          const angle = getWheelAngle(e.clientX, e.clientY);
+          if (angle === null) return;
+          currentStrokeId += 1;
+          wheelDrag = {
+            pointerId: e.pointerId,
+            lastAngle: angle,
+            lastX: e.clientX,
+            lastY: e.clientY,
+            strokeId: currentStrokeId,
+          };
+          accumulated = 0;
+          dial.setPointerCapture(e.pointerId);
+        });
+
+        dial.addEventListener("pointermove", (e) => {
+          if (!wheelDrag || e.pointerId !== wheelDrag.pointerId || inputMode !== "wheel") return;
+          const vx = wheelDrag.lastX !== undefined ? e.clientX - wheelDrag.lastX : 0;
+          const vy = wheelDrag.lastY !== undefined ? e.clientY - wheelDrag.lastY : 0;
+          wheelDrag.lastX = e.clientX;
+          wheelDrag.lastY = e.clientY;
+          emitFingerMotion(e.clientX, e.clientY, vx, vy, window.currentScreen, wheelDrag.strokeId);
+          const angle = getWheelAngle(e.clientX, e.clientY);
+          if (angle === null) return;
+          accumulated += shortestDelta(wheelDrag.lastAngle, angle);
+          wheelDrag.lastAngle = angle;
+
+          const cfg = WHEEL_SCREEN_ACTIONS[window.currentScreen] || WHEEL_SCREEN_ACTIONS.home;
+          const stepDeg = cfg.stepDeg || 24;
+          while (Math.abs(accumulated) >= stepDeg) {
+            const dir = accumulated >= stepDeg ? 1 : -1;
+            accumulated -= dir * stepDeg;
+            labelEl.textContent = cfg.onStep(dir);
+          }
+        });
+
+        function stopWheel(e) {
+          if (!wheelDrag || (e && e.pointerId !== wheelDrag.pointerId)) return;
+          wheelDrag = null;
+          accumulated = 0;
+        }
+        dial.addEventListener("pointerup", stopWheel);
+        dial.addEventListener("pointercancel", stopWheel);
+
+        centerBtn.addEventListener("click", () => {
+          if (inputMode !== "wheel") return;
+          const cfg = WHEEL_SCREEN_ACTIONS[window.currentScreen] || WHEEL_SCREEN_ACTIONS.home;
+          labelEl.textContent = cfg.onCenter();
+        });
+
+        // --- 5. 横スワイプによるタブ切替（指の動きにリアルタイム軌跡連動） ---
+        let swipeState = null;
+        document.addEventListener(
+          "pointerdown",
+          (e) => {
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            if (e.target.closest("#floating-wheel-panel, [data-long-press], input, textarea, select")) {
+              swipeState = null;
+              return;
+            }
+            currentStrokeId += 1;
+            swipeState = {
+              pointerId: e.pointerId,
+              strokeId: currentStrokeId,
+              startX: e.clientX,
+              startY: e.clientY,
+              lastX: e.clientX,
+              lastY: e.clientY,
+              vx: 0,
+              vy: 0,
+              path: [{ x: e.clientX, y: e.clientY }],
+            };
+          },
+          { passive: true }
+        );
+
+        document.addEventListener(
+          "touchmove",
+          (e) => {
+            if (!swipeState || e.touches.length !== 1) return;
+            const touch = e.touches[0];
+            const dx = Math.abs(touch.clientX - swipeState.startX);
+            const dy = Math.abs(touch.clientY - swipeState.startY);
+            if (dx > 14 && dx > dy * 1.2) {
+              e.preventDefault();
+            }
+          },
+          { passive: false }
+        );
+
+        document.addEventListener(
+          "pointermove",
+          (e) => {
+            if (!swipeState || e.pointerId !== swipeState.pointerId) return;
+            const dx = e.clientX - swipeState.startX;
+            const dy = e.clientY - swipeState.startY;
+            const vx = e.clientX - swipeState.lastX;
+            const vy = e.clientY - swipeState.lastY;
+            swipeState.lastX = e.clientX;
+            swipeState.lastY = e.clientY;
+            swipeState.vx = vx;
+            swipeState.vy = vy;
+
+            if (Math.hypot(dx, dy) >= 3) {
+              swipeState.path.push({ x: e.clientX, y: e.clientY });
+              if (swipeState.path.length > 28) swipeState.path.shift();
+
+              const idx = TAB_ORDER.indexOf(window.currentScreen);
+              const previewIdx =
+                Math.abs(dx) >= 12
+                  ? dx < 0
+                    ? (idx + 1) % TAB_ORDER.length
+                    : (idx - 1 + TAB_ORDER.length) % TAB_ORDER.length
+                  : idx;
+              emitFingerMotion(
+                e.clientX,
+                e.clientY,
+                vx,
+                vy,
+                TAB_ORDER[previewIdx],
+                swipeState.strokeId
+              );
+            }
+          },
+          { passive: true }
+        );
+
+        function clearSwipe(e) {
+          if (!swipeState || (e && e.pointerId !== swipeState.pointerId)) return;
+          swipeState = null;
+        }
+
+        document.addEventListener(
+          "pointerup",
+          (e) => {
+            if (!swipeState || e.pointerId !== swipeState.pointerId) return;
+            const dx = e.clientX - swipeState.startX;
+            const dy = e.clientY - swipeState.startY;
+            const vx = swipeState.vx || (e.clientX - swipeState.lastX);
+            const vy = swipeState.vy || (e.clientY - swipeState.lastY);
+            const trailPath = swipeState.path.slice();
+            swipeState = null;
+
+            if (Math.abs(dx) >= 64 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              const idx = TAB_ORDER.indexOf(window.currentScreen);
+              const nextIdx =
+                dx < 0
+                  ? (idx + 1) % TAB_ORDER.length
+                  : (idx - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+              window.switchScreen(TAB_ORDER[nextIdx], {
+                direction: dx < 0 ? "next" : "prev",
+                sourcePoint: { x: e.clientX, y: e.clientY },
+                velocity: { vx, vy },
+                trailPath,
+              });
+            }
+          },
+          { passive: true }
+        );
+
+        document.addEventListener("pointercancel", clearSwipe, { passive: true });
+
+        // --- 6. 3000ms 長押し（ネタバレフィルター＆マスク解除） ---
+        function bindLongPress(btnEl, onComplete) {
+          if (!btnEl) return;
+          const fill = btnEl.querySelector(".long-press-fill");
+          let timerId = null;
+          let raf = null;
+          let start = 0;
+          let activePointerId = null;
+
+          function reset() {
+            if (timerId) clearTimeout(timerId);
+            if (raf) cancelAnimationFrame(raf);
+            timerId = null;
+            raf = null;
+            activePointerId = null;
+            btnEl.classList.remove("is-holding");
+            if (fill) fill.style.width = "0%";
+          }
+
+          function tick(now) {
+            const pct = Math.min(100, ((now - start) / 3000) * 100);
+            if (fill) fill.style.width = `${pct}%`;
+            if (pct < 100) raf = requestAnimationFrame(tick);
+          }
+
+          btnEl.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            reset();
+            activePointerId = e.pointerId;
+            btnEl.classList.add("is-holding");
+            try {
+              btnEl.setPointerCapture(e.pointerId);
+            } catch (_) {}
+            start = performance.now();
+            raf = requestAnimationFrame(tick);
+            timerId = setTimeout(() => {
+              reset();
+              onComplete();
+            }, 3000);
+          });
+
+          function handleEnd(e) {
+            if (activePointerId !== null && e && e.pointerId !== activePointerId) return;
+            reset();
+          }
+
+          btnEl.addEventListener("pointerup", handleEnd);
+          btnEl.addEventListener("pointercancel", handleEnd);
+        }
+
+        let spoilerOn = true;
+        bindLongPress(document.getElementById("home-spoiler-hold"), () => {
+          spoilerOn = !spoilerOn;
+          document.getElementById("spoiler-status-text").textContent = spoilerOn ? "ON" : "OFF";
+        });
+
+        bindLongPress(document.getElementById("setlist-mask-hold"), () => {
+          document.querySelectorAll("#screen-setlist .spoiler-target").forEach((el) => {
+            el.classList.remove("masked-text");
+          });
+          document.querySelectorAll("#screen-setlist [data-wheel-track]").forEach((row) => {
+            row.dataset.masked = "false";
+          });
+        });
+
+        // --- 7. 公式URLインポート・プレイリスト出力・シャッフル・投稿前チェック ---
+        document.getElementById("import-url-btn")?.addEventListener("click", () => {
+          const urlVal = document.getElementById("official-url-input")?.value.trim() || "";
+          const resEl = document.getElementById("import-url-result");
+          if (!resEl) return;
+          if (!urlVal) {
+            resEl.textContent = "URLを入力してください。";
+            return;
+          }
+          resEl.innerHTML = `<strong>取り込み完了：</strong>${urlVal} から「2026/06/14 福岡マリンメッセ」ほか2公演の候補を抽出しました。`;
+        });
+
+        const exportResultBox = document.getElementById("export-result-box");
+        document.querySelectorAll("[data-export-service]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const service = btn.dataset.exportService;
+            exportResultBox.innerHTML = `
+              <strong>${service} プレイリスト作成シミュレーション</strong><br />
+              追加対象：M1. Pulse Start / EN1. Encore Horizon<br />
+              スキップされた曲（別バージョン・未一致）：M2. Midnight Echo (Live Ver.)<br />
+              ※ 見つからない曲があっても処理を止めず、該当曲を案内します。
+            `;
+          });
+        });
+
+        document.getElementById("shuffle-play-btn")?.addEventListener("click", () => {
+          const tracks = getScreenItems("setlist");
+          if (tracks.length === 0) return;
+          const randIdx = Math.floor(Math.random() * tracks.length);
+          const picked = syncScreenFocus("setlist", randIdx);
+          const status = document.getElementById("setlist-playback-status");
+          const label = picked?.dataset.masked === "true" ? "保護中の曲" : picked?.dataset.trackTitle || "曲";
+          if (status) status.textContent = `シャッフル再生中：${label}`;
+        });
+
+        document.getElementById("ai-draft-btn")?.addEventListener("click", () => {
+          const memoInput = document.getElementById("prediction-memo-input");
+          if (memoInput) {
+            memoInput.value = "1曲目は疾走感のある曲でスタートし、アンコールは定番曲で締めくくる展開を予想！";
+          }
+        });
+
+        document.getElementById("prediction-check-btn")?.addEventListener("click", () => {
+          const memo = document.getElementById("prediction-memo-input")?.value || "";
+          const flagged = document.getElementById("prediction-spoiler-flag")?.checked || false;
+          const resultEl = document.getElementById("prediction-check-result");
+          const hasSpoilerWord = /セトリ|ネタバレ|アンコール曲|サプライズ/.test(memo);
+          if (!resultEl) return;
+
+          if (hasSpoilerWord && !flagged) {
+            resultEl.innerHTML =
+              "<strong>確認：</strong>ネタバレに触れる表現が含まれる可能性があります。「ネタバレあり」フラグをオンにするか表現を見直してください。";
+          } else {
+            resultEl.innerHTML = `<strong>チェック完了：</strong>問題ありません（ネタバレフラグ：${flagged ? "ON" : "OFF"}）。`;
+          }
+        });
+
+        // --- 8. マイルーム：同時視聴チャット（AI自動翻訳）＆AI推し活日記整形 ---
+        const autoTranslateToggle = document.getElementById("auto-translate-toggle");
+        autoTranslateToggle?.addEventListener("change", () => {
+          const show = autoTranslateToggle.checked;
+          document.querySelectorAll("#watch-chat-list .chat-translated").forEach((el) => {
+            el.style.display = show ? "block" : "none";
+          });
+        });
+
+        document.getElementById("watch-chat-send-btn")?.addEventListener("click", () => {
+          const input = document.getElementById("watch-chat-input");
+          const list = document.getElementById("watch-chat-list");
+          const text = input?.value.trim() || "";
+          if (!text || !list) return;
+
+          const isAscii = /^[ -~]+$/.test(text);
+          const translatedText = isAscii
+            ? `翻訳：${text}（AI自動翻訳プレビュー）`
+            : `EN: ${text} (AI auto-translated preview)`;
+          const showTrans = autoTranslateToggle?.checked ? "block" : "none";
+
+          const li = document.createElement("li");
+          li.className = "chat-msg";
+          li.innerHTML = `
+            <div class="chat-meta">You ・ 同時視聴中</div>
+            <div></div>
+            <div class="chat-translated" style="display:${showTrans};"></div>
+          `;
+          li.children[1].textContent = text;
+          li.children[2].textContent = translatedText;
+          list.appendChild(li);
+          list.scrollTop = list.scrollHeight;
+          input.value = "";
+        });
+
+        document.getElementById("diary-format-btn")?.addEventListener("click", () => {
+          const raw = document.getElementById("diary-raw-input")?.value.trim() || "";
+          const out = document.getElementById("diary-formatted-output");
+          if (!out) return;
+          if (!raw) {
+            out.textContent = "メモを入力してから「AIで日記に整形する」を押してください。";
+            return;
+          }
+          out.textContent = `【ライブ参戦・推し活日記】
+${raw}。
+当日の熱気や楽曲の余韻がそのまま思い出に残る、充実した一日になりました。`;
+        });
+
+        // --- 画面ごとのカード背景イメージ設定 ---
+        const CARD_BG_SVGS = {
+          stage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220' viewBox='0 0 400 220'%3E%3Cdefs%3E%3CradialGradient id='g1' cx='50%25' cy='15%25' r='65%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8' stop-opacity='0.36'/%3E%3Cstop offset='100%25' stop-color='%230b1120' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='220' fill='url(%23g1)'/%3E%3Cpath d='M0 175 Q100 130 200 165 T400 150' fill='none' stroke='%2393c5fd' stroke-opacity='0.24' stroke-width='1.5'/%3E%3C/svg%3E\")",
+          pulse: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='200' viewBox='0 0 400 200'%3E%3Cpath d='M0 110 L75 110 L105 55 L135 155 L165 85 L195 125 L230 110 L400 110' fill='none' stroke='%2322d3ee' stroke-opacity='0.28' stroke-width='2'/%3E%3Ccircle cx='310' cy='70' r='55' fill='%23a78bfa' fill-opacity='0.16'/%3E%3C/svg%3E\")",
+          starry: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='%23fbbf24' fill-opacity='0.28'%3E%3Ccircle cx='30' cy='40' r='1.4'/%3E%3Ccircle cx='95' cy='25' r='1.1'/%3E%3Ccircle cx='170' cy='65' r='1.6'/%3E%3Ccircle cx='210' cy='35' r='1.1'/%3E%3Ccircle cx='55' cy='135' r='1.3'/%3E%3Ccircle cx='130' cy='150' r='1.5'/%3E%3Ccircle cx='195' cy='140' r='1.1'/%3E%3Ccircle cx='80' cy='205' r='1.5'/%3E%3Ccircle cx='160' cy='200' r='1.3'/%3E%3C/g%3E%3C/svg%3E\")",
+          aurora: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='220' viewBox='0 0 400 220'%3E%3Cdefs%3E%3CradialGradient id='ga' cx='75%25' cy='25%25' r='70%25'%3E%3Cstop offset='0%25' stop-color='%23f472b6' stop-opacity='0.28'/%3E%3Cstop offset='60%25' stop-color='%2334d399' stop-opacity='0.16'/%3E%3Cstop offset='100%25' stop-color='%230b1120' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='400' height='220' fill='url(%23ga)'/%3E%3Ccircle cx='290' cy='90' r='64' fill='none' stroke='%23fbcfe8' stroke-opacity='0.18' stroke-width='1.5'/%3E%3C/svg%3E\")",
+        };
+
+        const SCREEN_DEFAULT_BG_KEY = {
+          home: "stage",
+          setlist: "pulse",
+          prediction: "starry",
+          myroom: "aurora",
+        };
+
+        const PRESET_LABELS = {
+          auto: "画面おすすめ",
+          none: "なし",
+          stage: "ステージ光",
+          pulse: "パルス波形",
+          starry: "星空ドット",
+          aurora: "オーロラ波紋",
+          custom: "カスタム画像",
+        };
+
+        const screenBgConfig = {
+          home: { mode: "auto", value: null },
+          setlist: { mode: "auto", value: null },
+          prediction: { mode: "auto", value: null },
+          myroom: { mode: "auto", value: null },
+        };
+
+        function resolveCardCssValue(screenKey, cfg) {
+          if (cfg.mode === "custom" && cfg.value) return cfg.value;
+          if (cfg.mode === "none") return "none";
+          const presetKey =
+            cfg.mode === "auto" ? SCREEN_DEFAULT_BG_KEY[screenKey] || "stage" : cfg.mode;
+          return CARD_BG_SVGS[presetKey] || CARD_BG_SVGS.stage;
+        }
+
+        function describeScreenBg(screenKey, cfg) {
+          if (cfg.mode === "custom") return PRESET_LABELS.custom;
+          if (cfg.mode === "auto") {
+            const defKey = SCREEN_DEFAULT_BG_KEY[screenKey] || "stage";
+            return `${PRESET_LABELS[defKey]}`;
+          }
+          return PRESET_LABELS[cfg.mode] || PRESET_LABELS.stage;
+        }
+
+        function updateSummaryLabel() {
+          const sumEl = document.getElementById("card-bg-screen-summary");
+          if (!sumEl) return;
+          sumEl.textContent =
+            `設定中：ホーム＝${describeScreenBg("home", screenBgConfig.home)} ／ ` +
+            `過去セトリ＝${describeScreenBg("setlist", screenBgConfig.setlist)} ／ ` +
+            `セトリ予想＝${describeScreenBg("prediction", screenBgConfig.prediction)} ／ ` +
+            `マイルーム＝${describeScreenBg("myroom", screenBgConfig.myroom)}`;
+        }
+
+        window.setScreenCardBackground = function (screenKey, cssImageValue) {
+          const targets =
+            screenKey === "all"
+              ? TAB_ORDER
+              : TAB_ORDER.includes(screenKey)
+              ? [screenKey]
+              : [];
+          targets.forEach((sKey) => {
+            document.querySelectorAll(`#screen-${sKey} .card`).forEach((card) => {
+              if (!cssImageValue || cssImageValue === "none") {
+                card.style.removeProperty("--card-bg-image");
+                card.classList.remove("has-subtle-bg");
+              } else {
+                card.style.setProperty("--card-bg-image", cssImageValue);
+                card.classList.add("has-subtle-bg");
+              }
+            });
+          });
+        };
+
+        window.setCardBackgroundImage = function (cssImageValue) {
+          window.setScreenCardBackground("all", cssImageValue);
+        };
+
+        const cardBgScreenSelect = document.getElementById("card-bg-target-screen");
+        const cardBgSelect = document.getElementById("card-bg-preset");
+        const cardBgFile = document.getElementById("card-bg-file");
+        const cardBgFileBtn = document.getElementById("card-bg-file-btn");
+
+        function applyScreenConfig(screenKey) {
+          const cfg = screenBgConfig[screenKey];
+          if (!cfg) return;
+          window.setScreenCardBackground(screenKey, resolveCardCssValue(screenKey, cfg));
+        }
+
+        function applyAllScreenConfigs() {
+          TAB_ORDER.forEach((sKey) => applyScreenConfig(sKey));
+          updateSummaryLabel();
+        }
+
+        function syncPresetDropdownToScreen(screenKey) {
+          if (!cardBgSelect) return;
+          const key = screenKey === "all" ? "home" : screenKey;
+          const cfg = screenBgConfig[key];
+          if (!cfg) return;
+          if (cfg.mode === "custom") {
+            if (!cardBgSelect.querySelector('option[value="custom"]')) {
+              const opt = document.createElement("option");
+              opt.value = "custom";
+              opt.textContent = "カスタム画像";
+              cardBgSelect.appendChild(opt);
+            }
+            cardBgSelect.value = "custom";
+          } else {
+            cardBgSelect.value = cfg.mode;
+          }
+        }
+
+        cardBgScreenSelect?.addEventListener("change", (e) => {
+          syncPresetDropdownToScreen(e.target.value);
+        });
+
+        cardBgSelect?.addEventListener("change", (e) => {
+          const modeVal = e.target.value;
+          if (modeVal === "custom") return;
+          const target = cardBgScreenSelect?.value || "home";
+          const keys = target === "all" ? TAB_ORDER : [target];
+          keys.forEach((sKey) => {
+            screenBgConfig[sKey] = { mode: modeVal, value: null };
+          });
+          applyAllScreenConfigs();
+        });
+
+        cardBgFileBtn?.addEventListener("click", () => {
+          cardBgFile?.click();
+        });
+
+        cardBgFile?.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const target = cardBgScreenSelect?.value || "home";
+          const reader = new FileReader();
+          reader.onload = () => {
+            if (typeof reader.result === "string") {
+              const cssUrl = `url("${reader.result}")`;
+              const keys = target === "all" ? TAB_ORDER : [target];
+              keys.forEach((sKey) => {
+                screenBgConfig[sKey] = { mode: "custom", value: cssUrl };
+              });
+              syncPresetDropdownToScreen(target);
+              applyAllScreenConfigs();
+            }
+          };
+          reader.readAsDataURL(file);
+          e.target.value = "";
+        });
+
+        applyAllScreenConfigs();
+
+        // 長押し・ホイール操作時のコンテキストメニュー抑止（モバイル安定化）
+        document.querySelectorAll("[data-long-press], #fw-dial, #fw-drag-handle").forEach((el) => {
+          el.addEventListener("contextmenu", (ev) => ev.preventDefault());
+        });
+
+        // 初期フォーカス同期
+        syncScreenFocus("home", 0, { scrollIntoView: false });
+      };
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initApp);
+      } else {
+        initApp();
+      }
+    })();
+  </script>
+</body>
+</html>
